@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ඉතිහාසය - පින්තූර ආශ්‍රිත ප්‍රශ්න එකතුව</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 12px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            background: white;
+            padding: 18px 12px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin: 0 0 6px 0;
+            color: var(--primary);
+        }
+
+        header p {
+            font-size: 0.9rem;
+            margin: 0 0 10px 0;
+            color: #64748b;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .status-badge.teacher-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.btn-accent { background-color: var(--accent); }
+        button.btn-danger { background-color: var(--danger); }
+        button.btn-warning { background-color: var(--warning); }
+        button.btn-save-html { background-color: #8b5cf6; }
+
+        .teacher-only {
+            display: none !important;
+        }
+
+        .teacher-mode .teacher-only {
+            display: inline-flex !important;
+        }
+
+        .teacher-mode .card-actions.teacher-only {
+            display: flex !important;
+        }
+
+        .number-selector-panel {
+            display: none;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .num-btn {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 8px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+        }
+
+        .num-btn.active { background: var(--primary); color: white; }
+        .num-btn.hidden-q { background: #fca5a5; color: #991b1b; text-decoration: line-through; }
+
+        .questions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-header {
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .image-container {
+            text-align: center;
+            margin-bottom: 14px;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 8px;
+            border: 1px solid #e2e8f0;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .q-item {
+            margin-bottom: 10px;
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .answer-text {
+            color: #047857;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: #ecfdf5;
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .answers-hidden .answer-text { display: none; }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            margin-top: 10px;
+        }
+
+        .card-actions button {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @media (min-width: 640px) {
+            .modal { align-items: center; }
+            .modal-content { border-radius: 20px; }
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+        .sub-q-group { background: #f1f5f9; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+        .upload-status { font-size: 0.85rem; font-weight: bold; margin-top: 5px; color: #2563eb; }
+        .img-preview { max-height: 120px; margin-top: 8px; border-radius: 6px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+    <header>
+        <h1>අ.පො.ස. සාමාන්‍ය පෙළ - ඉතිහාසය</h1>
+        <p>10/11 ශ්‍රේණි - පින්තූර ආශ්‍රිත ප්‍රශ්න එකතුව</p>
+        <div id="statusBadge" class="status-badge">🔒 ශිෂ්‍ය මාදිලිය</div>
+        
+        <div class="controls">
+            <button class="btn-warning" onclick="toggleTeacherMode()" id="authBtn">🔑 ගුරු ඇතුළුවීම</button>
+            <button onclick="toggleAnswers()">👁️ පිළිතුරු පෙන්වන්න / සඟවන්න</button>
+            
+            <!-- ගුරුවරයාට පමණක් පෙනෙන බොත්තම් -->
+            <button class="teacher-only" onclick="toggleNumberPanel()" style="background: #475569;">🔢 ප්‍රශ්න අංක තෝරන්න / සඟවන්න</button>
+            <button class="btn-accent teacher-only" onclick="openModal()">➕ නව ප්‍රශ්නයක් එක් කරන්න</button>
+            <button class="btn-save-html teacher-only" onclick="downloadSelfContainedHTML()">💾 නව HTML File එක Save කරන්න</button>
+            <button class="teacher-only" onclick="exportData()">📤 JSON Backup</button>
+            <button class="teacher-only" onclick="triggerImport()">📥 JSON Import</button>
+            <input type="file" id="importFile" style="display:none" onchange="importData(event)">
+        </div>
+
+        <div class="number-selector-panel" id="numberPanel">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: bold; font-size: 0.85rem;">ප්‍රශ්න අංකයක් මත ක්ලික් කර සඟවන්න/පෙන්වන්න:</span>
+                <div>
+                    <button onclick="showAllQuestions()" style="width: auto; padding: 4px 8px; font-size: 0.75rem; background: #10b981;">සියල්ල පෙන්වන්න</button>
+                    <button onclick="hideAllQuestions()" style="width: auto; padding: 4px 8px; font-size: 0.75rem; background: #ef4444;">සියල්ල සඟවන්න</button>
+                </div>
+            </div>
+            <div class="number-grid" id="numberGrid"></div>
+        </div>
+    </header>
+
+    <div class="questions-grid" id="questionsContainer"></div>
+</div>
+
+<!-- Question Modal Form -->
+<div class="modal" id="questionModal">
+    <div class="modal-content">
+        <h3 id="modalTitle" style="margin-top:0;">ප්‍රශ්නය ඇතුළත් කිරීම</h3>
+        <form id="questionForm">
+            <input type="hidden" id="editIndex">
+            <div class="form-group">
+                <label>මාතෘකාව / අයිතමයේ නම:</label>
+                <input type="text" id="itemTitle" required placeholder="උදා: ජෙනී යන්ත්‍රය">
+            </div>
+            
+            <div class="form-group" style="background: #f1f5f9; padding: 12px; border-radius: 10px;">
+                <label>පින්තූරය තෝරන්න (HTML කේතය තුළම තැන්පත් වේ):</label>
+                <input type="file" id="imageFileInput" accept="image/*" onchange="convertImageToBase64(this)">
+                <div id="uploadStatus" class="upload-status"></div>
+                <img id="imagePreview" class="img-preview" alt="පින්තූර පෙරදසුන">
+            </div>
+
+            <div class="form-group">
+                <label>පින්තූරයේ URL හෝ Base64 කේතය:</label>
+                <input type="text" id="imageUrl" placeholder="https://example.com/image.jpg හෝ Base64 Data">
+            </div>
+
+            <div id="subQuestionsContainer"></div>
+
+            <button type="button" onclick="addSubQuestionInput()" style="margin-bottom: 15px; background: #64748b;">+ ප්‍රශ්නයක් එකතු කරන්න</button>
+            
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn-danger" onclick="closeModal()">අවලංගු කරන්න</button>
+                <button type="submit" class="btn-accent" id="saveQuestionBtn">සුරකින්න</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const TEACHER_PIN = "4112";
+    let isTeacher = false;
+    let hiddenQuestionIndices = new Set();
+
+    let initialData = [
+        { title: "ජෙනී යන්ත්‍රය", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Spinning_jenny.jpg/400px-Spinning_jenny.jpg", qa: [{ q: "(01) A හි දැක්වෙන යන්ත්‍රය කුමක් ද?", a: "ජෙනී යන්ත්‍රය" }, { q: "(02) මෙම යන්ත්‍රය සොයාගනු ලැබූවේ කවුරුන් විසින් ද?", a: "ජේම්ස් හාග්‍රීව්ස් විසින්" }, { q: "(03) මෙම යන්ත්‍රය සොයාගත් වර්ෂය කුමක් ද?", a: "1764" }, { q: "(04) කාර්මික විප්ලවයෙහි කුමන ක්ෂේත්‍රයක දියුණුව සඳහා මෙය බලපානු ලැබුවේ ද?", a: "පේෂ කර්මාන්තය" }] },
+        { title: "දඹුල්ල ඉබ්බන්කටුව සුසාන භූමිය", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Ibbankatuwa_Megolithic_Tombs.jpg/400px-Ibbankatuwa_Megolithic_Tombs.jpg", qa: [{ q: "(01) B වලින් දැක්වෙන ස්ථානය කුමක් ද?", a: "දඹුල්ල ඉබ්බන්කටුව සුසාන භූමිය" }, { q: "(02) මෙය අයත් වන්නේ කුමන කාලයට ද?", a: "ක්‍රි.පූ. 700- 450 අතර කාලය" }, { q: "(03) මේවා භාවිතාකරනු ලැබූවේ කවුරුන් විසින් ද?", a: "පරුමක වරුන් විසින්" }, { q: "(04) මේවා හඳුන්වන්නේ කුමන නමකින් ද?", a: "ශිලා මංජුසා සොහොන්" }] },
+        { title: "වානේ උඳුන (හෙන්රි බෙසමර්)", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Bessemer_converter.jpg/400px-Bessemer_converter.jpg", qa: [{ q: "(01) මෙහි දැක්වෙන යන්ත්‍රය හඳුන්වන්නේ කුමන නමකින් ද?", a: "හෙන්රි බෙසම නිපද වූ වානේ උඳුන" }, { q: "(02) මෙම යන්ත්‍රය භාවිතා කරනු ලැබූවේ කුමන ක්ෂේත්‍රයක් සඳහා ද?", a: "යකඩ හා වානේ කර්මාන්තය" }, { q: "(03) මෙම යන්ත්‍රය නිපදවූයේ කුමන වර්ෂයේ ද?", a: "ක්‍රි.ව. 1856" }, { q: "(04) මෙහි ඇති සුවිශේෂී ලක්ෂණය කුමක් ද?", a: "යකඩවල අපද්‍රව්‍ය ඉවත් කිරීම" }] }
+    ];
+
+    let questionsData = JSON.parse(localStorage.getItem('historyQuestionsAll')) || initialData;
+    let showAnswers = true;
+
+    // Convert file directly to Base64 String to store inline inside HTML
+    function convertImageToBase64(input) {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const statusDiv = document.getElementById('uploadStatus');
+            const previewImg = document.getElementById('imagePreview');
+            const saveBtn = document.getElementById('saveQuestionBtn');
+
+            statusDiv.style.color = "#2563eb";
+            statusDiv.innerText = "⏳ පින්තූරය සකස් වෙමින් පවතී...";
+            saveBtn.disabled = true;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const base64Url = e.target.result;
+                document.getElementById('imageUrl').value = base64Url;
+                previewImg.src = base64Url;
+                previewImg.style.display = 'block';
+
+                statusDiv.style.color = "#10b981";
+                statusDiv.innerText = "✅ පින්තූරය සාර්ථකව HTML එක තුළට එකතු විය!";
+                saveBtn.disabled = false;
+            };
+            reader.onerror = function () {
+                statusDiv.style.color = "#ef4444";
+                statusDiv.innerText = "❌ පින්තූරය ලබා ගැනීමට නොහැකි විය!";
+                saveBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function toggleNumberPanel() {
+        if (!isTeacher) return;
+        const panel = document.getElementById('numberPanel');
+        if (panel.style.display === 'block') {
+            panel.style.display = 'none';
+        } else {
+            panel.style.display = 'block';
+            renderNumberGrid();
+        }
+    }
+
+    function renderNumberGrid() {
+        if (!isTeacher) return;
+        const grid = document.getElementById('numberGrid');
+        grid.innerHTML = '';
+        questionsData.forEach((_, idx) => {
+            const btn = document.createElement('button');
+            const isHidden = hiddenQuestionIndices.has(idx);
+            btn.className = `num-btn ${isHidden ? 'hidden-q' : 'active'}`;
+            btn.innerText = idx + 1;
+            btn.onclick = () => toggleQuestionVisibility(idx);
+            grid.appendChild(btn);
+        });
+    }
+
+    function toggleQuestionVisibility(idx) {
+        if (!isTeacher) return;
+        if (hiddenQuestionIndices.has(idx)) {
+            hiddenQuestionIndices.delete(idx);
+        } else {
+            hiddenQuestionIndices.add(idx);
+        }
+        renderNumberGrid();
+        renderQuestions();
+    }
+
+    function showAllQuestions() {
+        if (!isTeacher) return;
+        hiddenQuestionIndices.clear();
+        renderNumberGrid();
+        renderQuestions();
+    }
+
+    function hideAllQuestions() {
+        if (!isTeacher) return;
+        questionsData.forEach((_, idx) => hiddenQuestionIndices.add(idx));
+        renderNumberGrid();
+        renderQuestions();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+
+        questionsData.forEach((item, index) => {
+            if (hiddenQuestionIndices.has(index)) return;
+
+            const card = document.createElement('div');
+            card.className = `card ${showAnswers ? '' : 'answers-hidden'}`;
+
+            let qaHTML = item.qa.map(sub => `
+                <div class="q-item">
+                    <div class="question-text">${sub.q}</div>
+                    <div class="answer-text">පිළිතුර: ${sub.a}</div>
+                </div>
+            `).join('');
+
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="card-title">${index + 1}. ${item.title}</span>
+                </div>
+                <div class="image-container">
+                    <img src="${item.image || 'https://via.placeholder.com/400x200?text=' + encodeURIComponent(item.title)}" alt="${item.title}">
+                </div>
+                <div>${qaHTML}</div>
+                <div class="card-actions teacher-only">
+                    <button onclick="editQuestion(${index})">✏️ සංස්කරණය</button>
+                    <button class="btn-danger" onclick="deleteQuestion(${index})">🗑️ මකා දමන්න</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function toggleTeacherMode() {
+        if (isTeacher) {
+            isTeacher = false;
+            document.getElementById('numberPanel').style.display = 'none';
+            updateTeacherUI();
+            alert("ගුරු මාදිලියෙන් ඉවත් විය.");
+        } else {
+            let pin = prompt("ගුරු මාදිලියට පිවිසීමට ආරක්ෂක අංකය (PIN) ඇතුළත් කරන්න:");
+            if (pin === TEACHER_PIN) {
+                isTeacher = true;
+                updateTeacherUI();
+                alert("ගුරු මාදිලිය සක්‍රීය විය!");
+            } else {
+                alert("වැරදි ආරක්ෂක අංකයකි!");
+            }
+        }
+    }
+
+    function updateTeacherUI() {
+        const mainContainer = document.getElementById('mainContainer');
+        const badge = document.getElementById('statusBadge');
+        const authBtn = document.getElementById('authBtn');
+
+        if (isTeacher) {
+            mainContainer.classList.add('teacher-mode');
+            badge.innerText = "🔓 ගුරු මාදිලිය සක්‍රීයයි";
+            badge.className = "status-badge teacher-active";
+            authBtn.innerText = "🔒 ඉවත් වන්න";
+            authBtn.className = "btn-danger";
+        } else {
+            mainContainer.classList.remove('teacher-mode');
+            badge.innerText = "🔒 ශිෂ්‍ය මාදිලිය";
+            badge.className = "status-badge";
+            authBtn.innerText = "🔑 ගුරු ඇතුළුවීම";
+            authBtn.className = "btn-warning";
+        }
+        renderQuestions();
+    }
+
+    function toggleAnswers() {
+        showAnswers = !showAnswers;
+        renderQuestions();
+    }
+
+    function openModal(editIndex = null) {
+        if (!isTeacher) return;
+
+        document.getElementById('uploadStatus').innerText = "";
+        document.getElementById('imageFileInput').value = "";
+        const previewImg = document.getElementById('imagePreview');
+        previewImg.style.display = 'none';
+        previewImg.src = '';
+        document.getElementById('questionModal').style.display = 'flex';
+        const subContainer = document.getElementById('subQuestionsContainer');
+        subContainer.innerHTML = '';
+
+        if (editIndex !== null) {
+            document.getElementById('modalTitle').innerText = "ප්‍රශ්නය සංස්කරණය";
+            document.getElementById('editIndex').value = editIndex;
+            document.getElementById('itemTitle').value = questionsData[editIndex].title;
+            document.getElementById('imageUrl').value = questionsData[editIndex].image;
+
+            if (questionsData[editIndex].image) {
+                previewImg.src = questionsData[editIndex].image;
+                previewImg.style.display = 'block';
+            }
+
+            questionsData[editIndex].qa.forEach(qa => addSubQuestionInput(qa.q, qa.a));
+        } else {
+            document.getElementById('modalTitle').innerText = "නව ප්‍රශ්නයක් ඇතුළත් කිරීම";
+            document.getElementById('editIndex').value = '';
+            document.getElementById('questionForm').reset();
+            for(let i=1; i<=4; i++) addSubQuestionInput(`(0${i}) `, '');
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('questionModal').style.display = 'none';
+    }
+
+    function addSubQuestionInput(q = '', a = '') {
+        const container = document.getElementById('subQuestionsContainer');
+        const div = document.createElement('div');
+        div.className = 'sub-q-group';
+        div.innerHTML = `
+            <div class="form-group">
+                <input type="text" class="sub-q" placeholder="ප්‍රශ්නය" value="${q}" required>
+            </div>
+            <div class="form-group">
+                <input type="text" class="sub-a" placeholder="පිළිතුර" value="${a}" required>
+            </div>
+        `;
+        container.appendChild(div);
+    }
+
+    document.getElementById('questionForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!isTeacher) return;
+
+        const title = document.getElementById('itemTitle').value;
+        const image = document.getElementById('imageUrl').value;
+        const editIndex = document.getElementById('editIndex').value;
+
+        const qElements = document.querySelectorAll('.sub-q');
+        const aElements = document.querySelectorAll('.sub-a');
+        
+        const qa = [];
+        qElements.forEach((qEl, idx) => {
+            qa.push({ q: qEl.value, a: aElements[idx].value });
+        });
+
+        const newObj = { title, image, qa };
+
+        if (editIndex !== '') {
+            questionsData[editIndex] = newObj;
+        } else {
+            questionsData.push(newObj);
+        }
+
+        saveToLocalStorage();
+        closeModal();
+        renderQuestions();
+    });
+
+    function editQuestion(index) { openModal(index); }
+
+    function deleteQuestion(index) {
+        if (!isTeacher) return;
+        if (confirm("ඔබට මෙම ප්‍රශ්නය මකා දැමීමට අවශ්‍යද?")) {
+            questionsData.splice(index, 1);
+            saveToLocalStorage();
+            renderQuestions();
+        }
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('historyQuestionsAll', JSON.stringify(questionsData));
+    }
+
+    function downloadSelfContainedHTML() {
+        if (!isTeacher) return;
+        let currentDoc = document.documentElement.outerHTML;
+        let jsonStr = JSON.stringify(questionsData);
+        let updatedHTML = currentDoc.replace(/let initialData = \[[\s\S]*?\];/, `let initialData = ${jsonStr};`);
+
+        const blob = new Blob([updatedHTML], { type: 'text/html;charset=utf-8' });
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", URL.createObjectURL(blob));
+        downloadAnchor.setAttribute("download", "index.html");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+
+        alert("නවතම ප්‍රශ්න හා සියලුම පින්තූර අඩංගු HTML File එක Save විය! මෙය GitHub එකට Direct Commit කරන්න.");
+    }
+
+    function exportData() {
+        if (!isTeacher) return;
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questionsData));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "history_questions_data.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function triggerImport() {
+        if (!isTeacher) return;
+        document.getElementById('importFile').click();
+    }
+
+    function importData(event) {
+        if (!isTeacher) return;
+        const fileReader = new FileReader();
+        fileReader.onload = function(e) {
+            try {
+                questionsData = JSON.parse(e.target.result);
+                saveToLocalStorage();
+                renderQuestions();
+                alert("දත්ත සාර්ථකව ඇතුළත් කරන ලදී!");
+            } catch (err) {
+                alert("වැරදි ගොනු ආකෘතියකි!");
+            }
+        };
+        fileReader.readAsText(event.target.files[0]);
+    }
+
+    renderQuestions();
+</script>
+
+</body>
+</html>
